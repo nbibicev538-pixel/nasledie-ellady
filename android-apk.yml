@@ -1,0 +1,29 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Export debug APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/nasledie-ellady-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nasledie-ellady-android-apk
+          path: build/nasledie-ellady-debug.apk
+          if-no-files-found: error
+          retention-days: 14
